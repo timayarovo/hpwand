@@ -1,0 +1,79 @@
+package com.example.hpwand.spell;
+
+import com.example.hpwand.HpWandMod;
+import com.example.hpwand.wand.WandItem;
+import com.example.hpwand.wand.WandType;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.particles.RedstoneParticleData;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvents;
+import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.world.server.ServerWorld;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = HpWandMod.MOD_ID)
+public final class MagicEvents {
+    private MagicEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !event.side.isServer()) {
+            return;
+        }
+        PlayerEntity player = event.player;
+        if (PlayerMagic.isShielded(player) && player.tickCount % 4 == 0) {
+            drawShield((ServerWorld) player.level, player);
+        }
+        if (player.tickCount % 10 != 0) {
+            return;
+        }
+        Item item = player.getMainHandItem().getItem();
+        if (!(item instanceof WandItem)) {
+            item = player.getOffhandItem().getItem();
+        }
+        boolean holding = item instanceof WandItem;
+        WandType type = holding ? ((WandItem) item).getType() : WandType.OAK;
+        int max = holding ? PlayerMagic.maxMana(type) : 100;
+        float mana = PlayerMagic.getMana(player, type);
+        if (mana < max) {
+            mana = Math.min(max, mana + 2.0F * type.regen);
+            PlayerMagic.setMana(player, mana);
+        }
+        if (holding) {
+            player.displayClientMessage(new TranslationTextComponent("hud.hpwand",
+                    new TranslationTextComponent(PlayerMagic.getSpell(player).key), (int) mana, max), true);
+        }
+    }
+
+    private static void drawShield(ServerWorld world, PlayerEntity player) {
+        RedstoneParticleData gold = new RedstoneParticleData(1.0F, 0.82F, 0.3F, 0.8F);
+        double spin = player.tickCount * 0.05D;
+        for (int ring = 1; ring < 8; ring++) {
+            double polar = Math.PI * ring / 8.0D;
+            for (int i = 0; i < 16; i++) {
+                double angle = spin + Math.PI * 2.0D * i / 16.0D;
+                world.sendParticles(gold,
+                        player.getX() + 1.5D * Math.sin(polar) * Math.cos(angle),
+                        player.getY() + 1.0D + 1.5D * Math.cos(polar),
+                        player.getZ() + 1.5D * Math.sin(polar) * Math.sin(angle),
+                        1, 0.0D, 0.0D, 0.0D, 0.0D);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttack(LivingAttackEvent event) {
+        if (!event.getEntityLiving().level.isClientSide
+                && PlayerMagic.isShielded(event.getEntityLiving())
+                && event.getSource().getEntity() != null) {
+            event.setCanceled(true);
+            event.getEntityLiving().level.playSound(null, event.getEntityLiving().blockPosition(),
+                    SoundEvents.SHIELD_BLOCK, SoundCategory.PLAYERS, 0.8F, 1.2F);
+        }
+    }
+}

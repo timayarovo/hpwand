@@ -1,8 +1,8 @@
 {
   "parent": "block/cube_bottom_top",
   "textures": {
-    "top": "block/crafting_table_top",
-    "side": "block/cartography_table_side1",
+    "top": "hpwand:block/wand_table_top",
+    "side": "hpwand:block/wand_table_side",
     "bottom": "block/dark_oak_planks"
   }
 }

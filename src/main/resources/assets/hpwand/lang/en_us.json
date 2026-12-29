@@ -17,5 +17,11 @@
   "item.hpwand.unicorn_hair": "Unicorn Hair",
   "item.hpwand.thestral_hair": "Thestral Hair",
   "item.hpwand.elder_wood": "Elder Wood",
-  "item.hpwand.ancient_relic": "Ancient Relic"
+  "item.hpwand.ancient_relic": "Ancient Relic",
+  "spell.hpwand.protego": "Protego",
+  "spell.hpwand.expelliarmus": "Expelliarmus",
+  "hud.hpwand": "%s  |  Mana %s/%s",
+  "message.hpwand.selected": "Spell: %s",
+  "message.hpwand.no_mana": "Not enough mana",
+  "tooltip.hpwand.switch": "Shift + right-click: change spell"
 }

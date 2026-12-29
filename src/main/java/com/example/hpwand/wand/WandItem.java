@@ -1,15 +1,14 @@
 package com.example.hpwand.wand;
 
+import com.example.hpwand.spell.PlayerMagic;
+import com.example.hpwand.spell.Spell;
+import com.example.hpwand.spell.SpellCaster;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particles.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvents;
-import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.TranslationTextComponent;
@@ -27,24 +26,38 @@ public class WandItem extends Item {
         this.type = type;
     }
 
+    public WandType getType() {
+        return type;
+    }
+
     @Override
     public ActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (world instanceof ServerWorld) {
-            Vector3d tip = player.getEyePosition(1.0F).add(player.getLookAngle().scale(1.2D));
-            ((ServerWorld) world).sendParticles(ParticleTypes.ENCHANT,
-                    tip.x, tip.y, tip.z, 25, 0.15D, 0.15D, 0.15D, 0.3D);
-            world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.EVOKER_CAST_SPELL, SoundCategory.PLAYERS, 0.6F, 1.4F);
-            player.getCooldowns().addCooldown(this, Math.round(20 * type.cooldown));
+            if (player.isShiftKeyDown()) {
+                Spell next = PlayerMagic.nextSpell(player);
+                player.displayClientMessage(new TranslationTextComponent("message.hpwand.selected",
+                        new TranslationTextComponent(next.key)), true);
+                return ActionResult.sidedSuccess(stack, false);
+            }
+            Spell spell = PlayerMagic.getSpell(player);
+            float mana = PlayerMagic.getMana(player, type);
+            if (mana < spell.cost) {
+                player.displayClientMessage(new TranslationTextComponent("message.hpwand.no_mana"), true);
+                return ActionResult.fail(stack);
+            }
+            PlayerMagic.setMana(player, mana - spell.cost);
+            SpellCaster.cast((ServerWorld) world, player, spell, type);
+            player.getCooldowns().addCooldown(this, Math.round(spell.cooldownTicks * type.cooldown));
+            player.swing(hand, true);
         }
-        player.swing(hand);
         return ActionResult.sidedSuccess(stack, world.isClientSide);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable World world, List<ITextComponent> lines, ITooltipFlag flag) {
         lines.add(new TranslationTextComponent("tooltip.hpwand." + type.id).withStyle(TextFormatting.GRAY));
+        lines.add(new TranslationTextComponent("tooltip.hpwand.switch").withStyle(TextFormatting.DARK_GRAY));
         lines.add(new TranslationTextComponent("tooltip.hpwand.mana", type.manaBonus).withStyle(TextFormatting.BLUE));
     }
 

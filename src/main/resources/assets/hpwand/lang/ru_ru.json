@@ -17,5 +17,11 @@
   "item.hpwand.unicorn_hair": "Волос единорога",
   "item.hpwand.thestral_hair": "Волос фестрала",
   "item.hpwand.elder_wood": "Бузинная древесина",
-  "item.hpwand.ancient_relic": "Древняя реликвия"
+  "item.hpwand.ancient_relic": "Древняя реликвия",
+  "spell.hpwand.protego": "Протего",
+  "spell.hpwand.expelliarmus": "Экспеллиармус",
+  "hud.hpwand": "%s  |  Мана %s/%s",
+  "message.hpwand.selected": "Заклинание: %s",
+  "message.hpwand.no_mana": "Недостаточно маны",
+  "tooltip.hpwand.switch": "Shift + ПКМ: сменить заклинание"
 }
