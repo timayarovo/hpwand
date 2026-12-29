@@ -1,0 +1,21 @@
+{
+  "itemGroup.hpwand": "Wand Magic",
+  "block.hpwand.wand_table": "Wand Table",
+  "tooltip.hpwand.mana": "Mana bonus: +%s",
+  "item.hpwand.oak_wand": "Oak Wand",
+  "tooltip.hpwand.oak_wand": "Steady and reliable",
+  "item.hpwand.holly_wand": "Holly Wand",
+  "tooltip.hpwand.holly_wand": "Restores mana faster",
+  "item.hpwand.vine_wand": "Vine Wand",
+  "tooltip.hpwand.vine_wand": "Shorter cooldowns",
+  "item.hpwand.yew_wand": "Yew Wand",
+  "tooltip.hpwand.yew_wand": "Stronger spells",
+  "item.hpwand.elder_wand": "Elder Wand",
+  "tooltip.hpwand.elder_wand": "A legendary wand",
+  "item.hpwand.phoenix_feather": "Phoenix Feather",
+  "item.hpwand.dragon_heartstring": "Dragon Heartstring",
+  "item.hpwand.unicorn_hair": "Unicorn Hair",
+  "item.hpwand.thestral_hair": "Thestral Hair",
+  "item.hpwand.elder_wood": "Elder Wood",
+  "item.hpwand.ancient_relic": "Ancient Relic"
+}

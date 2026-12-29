@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  X",
+    " C ",
+    "W  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:emerald"
+    },
+    "C": {
+      "item": "hpwand:phoenix_feather"
+    },
+    "W": {
+      "item": "minecraft:birch_log"
+    }
+  },
+  "result": {
+    "item": "hpwand:holly_wand"
+  }
+}

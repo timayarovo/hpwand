@@ -1,0 +1,21 @@
+{
+  "itemGroup.hpwand": "Магия волшебных палочек",
+  "block.hpwand.wand_table": "Стол волшебных палочек",
+  "tooltip.hpwand.mana": "Бонус маны: +%s",
+  "item.hpwand.oak_wand": "Дубовая палочка",
+  "tooltip.hpwand.oak_wand": "Надёжная и ровная",
+  "item.hpwand.holly_wand": "Палочка из остролиста",
+  "tooltip.hpwand.holly_wand": "Быстрее восстанавливает ману",
+  "item.hpwand.vine_wand": "Палочка из виноградной лозы",
+  "tooltip.hpwand.vine_wand": "Короче перезарядка",
+  "item.hpwand.yew_wand": "Палочка из тиса",
+  "tooltip.hpwand.yew_wand": "Сильнее заклинания",
+  "item.hpwand.elder_wand": "Бузинная палочка",
+  "tooltip.hpwand.elder_wand": "Легендарная палочка",
+  "item.hpwand.phoenix_feather": "Перо феникса",
+  "item.hpwand.dragon_heartstring": "Сердечная жила дракона",
+  "item.hpwand.unicorn_hair": "Волос единорога",
+  "item.hpwand.thestral_hair": "Волос фестрала",
+  "item.hpwand.elder_wood": "Бузинная древесина",
+  "item.hpwand.ancient_relic": "Древняя реликвия"
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  X",
+    " C ",
+    "W  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    "C": {
+      "item": "hpwand:phoenix_feather"
+    },
+    "W": {
+      "item": "minecraft:spruce_log"
+    }
+  },
+  "result": {
+    "item": "hpwand:yew_wand"
+  }
+}

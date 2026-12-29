@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  X",
+    " C ",
+    "W  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:emerald"
+    },
+    "C": {
+      "item": "hpwand:dragon_heartstring"
+    },
+    "W": {
+      "item": "minecraft:vine"
+    }
+  },
+  "result": {
+    "item": "hpwand:vine_wand"
+  }
+}
