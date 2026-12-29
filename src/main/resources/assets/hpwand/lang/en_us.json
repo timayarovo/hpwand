@@ -23,5 +23,7 @@
   "hud.hpwand": "%s  |  Mana %s/%s",
   "message.hpwand.selected": "Spell: %s",
   "message.hpwand.no_mana": "Not enough mana",
-  "tooltip.hpwand.switch": "Shift + right-click: change spell"
+  "tooltip.hpwand.switch": "Shift + right-click: change spell",
+  "message.hpwand.cooldown": "Recharging: %s s",
+  "hud.hpwand.cooldown": "%s (%s s)"
 }

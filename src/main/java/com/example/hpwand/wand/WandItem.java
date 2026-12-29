@@ -40,6 +40,12 @@ public class WandItem extends Item {
                         new TranslationTextComponent(next.key)), true);
                 return ActionResult.sidedSuccess(stack, false);
             }
+            int left = PlayerMagic.cooldownLeft(player);
+            if (left > 0) {
+                player.displayClientMessage(new TranslationTextComponent("message.hpwand.cooldown",
+                        (left + 19) / 20), true);
+                return ActionResult.fail(stack);
+            }
             Spell spell = PlayerMagic.getSpell(player);
             float mana = PlayerMagic.getMana(player, type);
             if (mana < spell.cost) {
@@ -48,7 +54,7 @@ public class WandItem extends Item {
             }
             PlayerMagic.setMana(player, mana - spell.cost);
             SpellCaster.cast((ServerWorld) world, player, spell, type);
-            player.getCooldowns().addCooldown(this, Math.round(spell.cooldownTicks * type.cooldown));
+            PlayerMagic.startCooldown(player, Math.round(spell.cooldownTicks * type.cooldown));
             player.swing(hand, true);
         }
         return ActionResult.sidedSuccess(stack, world.isClientSide);

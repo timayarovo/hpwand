@@ -45,8 +45,12 @@ public final class MagicEvents {
             PlayerMagic.setMana(player, mana);
         }
         if (holding) {
-            player.displayClientMessage(new TranslationTextComponent("hud.hpwand",
-                    new TranslationTextComponent(PlayerMagic.getSpell(player).key), (int) mana, max), true);
+            TranslationTextComponent name = new TranslationTextComponent(PlayerMagic.getSpell(player).key);
+            int left = PlayerMagic.cooldownLeft(player);
+            if (left > 0) {
+                name = new TranslationTextComponent("hud.hpwand.cooldown", name, (left + 19) / 20);
+            }
+            player.displayClientMessage(new TranslationTextComponent("hud.hpwand", name, (int) mana, max), true);
         }
     }
 

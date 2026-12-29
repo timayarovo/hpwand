@@ -90,7 +90,7 @@ public final class SpellCaster {
                 target.setItemInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             }
         }
-        target.hurt(DamageSource.indirectMagic(player, player), 2.0F * type.power);
+        target.hurt(DamageSource.indirectMagic(player, player), 10.0F * type.power);
         target.knockback(0.6F, -look.x, -look.z);
     }
 

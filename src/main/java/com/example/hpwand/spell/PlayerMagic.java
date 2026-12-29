@@ -14,6 +14,17 @@ public final class PlayerMagic {
     private PlayerMagic() {
     }
 
+    private static final String READY = "hpwand_ready_at";
+
+    public static void startCooldown(PlayerEntity player, int ticks) {
+        player.getPersistentData().putLong(READY, player.level.getGameTime() + ticks);
+    }
+
+    public static int cooldownLeft(PlayerEntity player) {
+        long left = player.getPersistentData().getLong(READY) - player.level.getGameTime();
+        return left > 0 && left <= 200 ? (int) left : 0;
+    }
+
     public static int maxMana(WandType type) {
         return 100 + type.manaBonus;
     }
