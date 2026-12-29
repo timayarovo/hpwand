@@ -25,5 +25,12 @@
   "message.hpwand.no_mana": "Недостаточно маны",
   "tooltip.hpwand.switch": "Shift + ПКМ: сменить заклинание",
   "message.hpwand.cooldown": "Перезарядка: %s с",
-  "hud.hpwand.cooldown": "%s (%s с)"
+  "hud.hpwand.cooldown": "%s (%s с)",
+  "spell.hpwand.lumos": "Люмос",
+  "spell.hpwand.incendio": "Инсендио",
+  "spell.hpwand.stupefy": "Остолбеней",
+  "gui.hpwand.cost": "Мана: %s",
+  "key.hpwand.menu": "Меню заклинаний",
+  "key.categories.hpwand": "Магия палочек",
+  "spell.hpwand.nox": "Нокс"
 }

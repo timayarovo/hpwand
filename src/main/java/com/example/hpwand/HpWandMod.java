@@ -1,5 +1,6 @@
 package com.example.hpwand;
 
+import com.example.hpwand.network.Network;
 import com.example.hpwand.registry.ModBlocks;
 import com.example.hpwand.registry.ModItems;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -14,5 +15,6 @@ public class HpWandMod {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModBlocks.BLOCKS.register(bus);
         ModItems.ITEMS.register(bus);
+        Network.register();
     }
 }

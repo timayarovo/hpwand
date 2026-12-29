@@ -2,6 +2,7 @@ package com.example.hpwand.wand;
 
 import com.example.hpwand.spell.PlayerMagic;
 import com.example.hpwand.spell.Spell;
+import com.example.hpwand.spell.Stun;
 import com.example.hpwand.spell.SpellCaster;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,6 +35,9 @@ public class WandItem extends Item {
     public ActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (world instanceof ServerWorld) {
+            if (Stun.isStunned(player)) {
+                return ActionResult.fail(stack);
+            }
             if (player.isShiftKeyDown()) {
                 Spell next = PlayerMagic.nextSpell(player);
                 player.displayClientMessage(new TranslationTextComponent("message.hpwand.selected",

@@ -25,5 +25,12 @@
   "message.hpwand.no_mana": "Not enough mana",
   "tooltip.hpwand.switch": "Shift + right-click: change spell",
   "message.hpwand.cooldown": "Recharging: %s s",
-  "hud.hpwand.cooldown": "%s (%s s)"
+  "hud.hpwand.cooldown": "%s (%s s)",
+  "spell.hpwand.lumos": "Lumos",
+  "spell.hpwand.incendio": "Incendio",
+  "spell.hpwand.stupefy": "Stupefy",
+  "gui.hpwand.cost": "Mana: %s",
+  "key.hpwand.menu": "Spell menu",
+  "key.categories.hpwand": "Wand Magic",
+  "spell.hpwand.nox": "Nox"
 }

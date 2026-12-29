@@ -1,6 +1,10 @@
 package com.example.hpwand.spell;
 
 import com.example.hpwand.HpWandMod;
+import com.example.hpwand.registry.ModBlocks;
+import net.minecraft.particles.ParticleTypes;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.vector.Vector3d;
 import com.example.hpwand.wand.WandItem;
 import com.example.hpwand.wand.WandType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -29,6 +33,9 @@ public final class MagicEvents {
         if (PlayerMagic.isShielded(player) && player.tickCount % 4 == 0) {
             drawShield((ServerWorld) player.level, player);
         }
+        if (PlayerMagic.isLumos(player)) {
+            updateLumos((ServerWorld) player.level, player);
+        }
         if (player.tickCount % 10 != 0) {
             return;
         }
@@ -51,6 +58,24 @@ public final class MagicEvents {
                 name = new TranslationTextComponent("hud.hpwand.cooldown", name, (left + 19) / 20);
             }
             player.displayClientMessage(new TranslationTextComponent("hud.hpwand", name, (int) mana, max), true);
+        }
+    }
+
+    private static void updateLumos(ServerWorld world, PlayerEntity player) {
+        if (!(player.getMainHandItem().getItem() instanceof WandItem
+                || player.getOffhandItem().getItem() instanceof WandItem) || !player.isAlive()) {
+            PlayerMagic.setLumos(player, false);
+            return;
+        }
+        BlockPos pos = new BlockPos(player.getEyePosition(1.0F));
+        if (world.isEmptyBlock(pos)) {
+            world.setBlockAndUpdate(pos, ModBlocks.LUMOS_LIGHT.get().defaultBlockState());
+        }
+        if (player.tickCount % 4 == 0) {
+            Vector3d tip = player.getEyePosition(1.0F).add(player.getLookAngle().scale(1.0D));
+            world.sendParticles(ParticleTypes.END_ROD, tip.x, tip.y - 0.3D, tip.z, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+            world.sendParticles(new RedstoneParticleData(0.6F, 0.75F, 1.0F, 0.7F),
+                    tip.x, tip.y - 0.3D, tip.z, 4, 0.1D, 0.1D, 0.1D, 0.0D);
         }
     }
 

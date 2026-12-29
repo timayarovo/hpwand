@@ -13,11 +13,17 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockRayTraceResult;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.block.Blocks;
+import net.minecraft.world.GameRules;
 import net.minecraft.util.math.RayTraceContext;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.server.ServerWorld;
 
 import java.util.Optional;
+import java.util.Random;
 
 public final class SpellCaster {
     private static final double RANGE = 20.0D;
@@ -26,38 +32,71 @@ public final class SpellCaster {
     }
 
     public static void cast(ServerWorld world, PlayerEntity player, Spell spell, WandType type) {
-        if (spell == Spell.PROTEGO) {
-            PlayerMagic.raiseShield(player, 100);
-            sound(world, player, SoundEvents.BEACON_ACTIVATE, 1.6F);
-        } else {
-            expelliarmus(world, player, type);
+        switch (spell) {
+            case PROTEGO:
+                PlayerMagic.raiseShield(player, 100);
+                sound(world, player, SoundEvents.BEACON_ACTIVATE, 1.6F);
+                break;
+            case EXPELLIARMUS:
+                expelliarmus(world, player, type);
+                break;
+            case LUMOS:
+                PlayerMagic.setLumos(player, !PlayerMagic.isLumos(player));
+                sound(world, player, SoundEvents.FLINTANDSTEEL_USE, 1.8F);
+                break;
+            case NOX:
+                PlayerMagic.setLumos(player, false);
+                sound(world, player, SoundEvents.FIRE_EXTINGUISH, 1.8F);
+                break;
+            case INCENDIO:
+                incendio(world, player, type);
+                break;
+            default:
+                StunBolts.fire(world, player, type);
+                sound(world, player, SoundEvents.EVOKER_CAST_SPELL, 0.8F);
         }
     }
 
-    private static void expelliarmus(ServerWorld world, PlayerEntity player, WandType type) {
+    private static void incendio(ServerWorld world, PlayerEntity player, WandType type) {
         Vector3d eye = player.getEyePosition(1.0F);
         Vector3d look = player.getLookAngle();
-        Vector3d end = eye.add(look.scale(RANGE));
-        end = world.clip(new RayTraceContext(eye, end, RayTraceContext.BlockMode.COLLIDER,
-                RayTraceContext.FluidMode.NONE, player)).getLocation();
-
-        LivingEntity target = null;
-        double best = eye.distanceToSqr(end);
-        AxisAlignedBB area = new AxisAlignedBB(eye, end).inflate(1.0D);
-        for (LivingEntity candidate : world.getEntitiesOfClass(LivingEntity.class, area,
-                e -> e != player && e.isAlive() && !e.isSpectator())) {
-            Optional<Vector3d> hit = candidate.getBoundingBox().inflate(0.3D).clip(eye, end);
-            if (hit.isPresent() && eye.distanceToSqr(hit.get()) < best) {
-                best = eye.distanceToSqr(hit.get());
-                target = candidate;
+        BlockRayTraceResult block = world.clip(new RayTraceContext(eye, eye.add(look.scale(5.0D)),
+                RayTraceContext.BlockMode.COLLIDER, RayTraceContext.FluidMode.NONE, player));
+        double length = Math.sqrt(eye.distanceToSqr(block.getLocation()));
+        Vector3d tip = eye.add(look.scale(0.8D)).add(0.0D, -0.25D, 0.0D);
+        RedstoneParticleData red = new RedstoneParticleData(1.0F, 0.15F, 0.0F, 1.2F);
+        RedstoneParticleData yellow = new RedstoneParticleData(1.0F, 0.85F, 0.1F, 0.9F);
+        Random random = world.getRandom();
+        for (int i = 0; i < 90; i++) {
+            Vector3d dir = look.add((random.nextDouble() - 0.5D) * 0.25D,
+                    (random.nextDouble() - 0.5D) * 0.25D, (random.nextDouble() - 0.5D) * 0.25D);
+            // count 0 makes the offsets act as velocity, so the flames travel forward
+            world.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 0, dir.x, dir.y, dir.z,
+                    length * (0.04D + random.nextDouble() * 0.06D));
+            Vector3d p = tip.add(dir.scale(random.nextDouble() * Math.max(0.0D, length - 1.0D)));
+            world.sendParticles(i % 2 == 0 ? red : yellow, p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        Vector3d end = block.getLocation();
+        world.sendParticles(ParticleTypes.LAVA, end.x, end.y, end.z, 8, 0.2D, 0.2D, 0.2D, 0.0D);
+        for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(length), e -> e != player && e.isAlive())) {
+            Vector3d to = target.getBoundingBox().getCenter().subtract(eye);
+            if (to.length() > length + 0.5D || to.normalize().dot(look) < 0.9D || !player.canSee(target)
+                    || PlayerMagic.isShielded(target)
+                    || target instanceof PlayerEntity && !player.canHarmPlayer((PlayerEntity) target)) {
+                continue;
+            }
+            target.setSecondsOnFire(5);
+            target.hurt(DamageSource.indirectMagic(player, player), 4.0F * type.power);
+        }
+        if (block.getType() == RayTraceResult.Type.BLOCK && player.mayBuild()
+                && world.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+            BlockPos pos = block.getBlockPos().relative(block.getDirection());
+            if (world.isEmptyBlock(pos) && Blocks.FIRE.defaultBlockState().canSurvive(world, pos)) {
+                world.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
             }
         }
-
-        beam(world, eye.add(look.scale(1.0D)).add(0.0D, -0.25D, 0.0D), eye.add(look.scale(Math.sqrt(best))));
-        sound(world, player, SoundEvents.FIREWORK_ROCKET_BLAST, 1.3F);
-        if (target != null) {
-            hit(world, player, target, look, type);
-        }
+        sound(world, player, SoundEvents.FIRECHARGE_USE, 1.0F);
     }
 
     private static void beam(ServerWorld world, Vector3d from, Vector3d to) {
