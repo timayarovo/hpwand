@@ -57,6 +57,32 @@ public final class SpellCaster {
         }
     }
 
+    private static void expelliarmus(ServerWorld world, PlayerEntity player, WandType type) {
+        Vector3d eye = player.getEyePosition(1.0F);
+        Vector3d look = player.getLookAngle();
+        Vector3d end = eye.add(look.scale(RANGE));
+        end = world.clip(new RayTraceContext(eye, end, RayTraceContext.BlockMode.COLLIDER,
+                RayTraceContext.FluidMode.NONE, player)).getLocation();
+
+        LivingEntity target = null;
+        double best = eye.distanceToSqr(end);
+        AxisAlignedBB area = new AxisAlignedBB(eye, end).inflate(1.0D);
+        for (LivingEntity candidate : world.getEntitiesOfClass(LivingEntity.class, area,
+                e -> e != player && e.isAlive() && !e.isSpectator())) {
+            Optional<Vector3d> hit = candidate.getBoundingBox().inflate(0.3D).clip(eye, end);
+            if (hit.isPresent() && eye.distanceToSqr(hit.get()) < best) {
+                best = eye.distanceToSqr(hit.get());
+                target = candidate;
+            }
+        }
+
+        beam(world, eye.add(look.scale(1.0D)).add(0.0D, -0.25D, 0.0D), eye.add(look.scale(Math.sqrt(best))));
+        sound(world, player, SoundEvents.FIREWORK_ROCKET_BLAST, 1.3F);
+        if (target != null) {
+            hit(world, player, target, look, type);
+        }
+    }
+
     private static void incendio(ServerWorld world, PlayerEntity player, WandType type) {
         Vector3d eye = player.getEyePosition(1.0F);
         Vector3d look = player.getLookAngle();
