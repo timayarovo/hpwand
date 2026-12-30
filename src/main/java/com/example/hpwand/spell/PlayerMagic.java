@@ -16,25 +16,17 @@ public final class PlayerMagic {
 
     private static final String READY = "hpwand_ready_at";
 
-    public static void startCooldown(PlayerEntity player, int ticks) {
-        player.getPersistentData().putLong(READY, player.level.getGameTime() + ticks);
+    private static String key(Spell spell) {
+        return spell == Spell.AVADA ? READY + "_avada" : READY;
     }
 
-    public static int cooldownLeft(PlayerEntity player) {
-        long left = player.getPersistentData().getLong(READY) - player.level.getGameTime();
-        return left > 0 && left <= 200 ? (int) left : 0;
+    public static void startCooldown(PlayerEntity player, Spell spell, int ticks) {
+        player.getPersistentData().putLong(key(spell), player.level.getGameTime() + ticks);
     }
 
-    public static boolean isLumos(PlayerEntity player) {
-        return player.getPersistentData().getBoolean("hpwand_lumos");
-    }
-
-    public static void setLumos(PlayerEntity player, boolean on) {
-        player.getPersistentData().putBoolean("hpwand_lumos", on);
-    }
-
-    public static void select(PlayerEntity player, int index) {
-        player.getPersistentData().putInt(SPELL, index);
+    public static int cooldownLeft(PlayerEntity player, Spell spell) {
+        long left = player.getPersistentData().getLong(key(spell)) - player.level.getGameTime();
+        return left > 0 && left <= 2400 ? (int) left : 0;
     }
 
     public static int maxMana(WandType type) {

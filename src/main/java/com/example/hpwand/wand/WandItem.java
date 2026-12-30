@@ -27,6 +27,11 @@ public class WandItem extends Item {
         this.type = type;
     }
 
+    @Override
+    public int getUseDuration(ItemStack stack) {
+        return 72000;
+    }
+
     public WandType getType() {
         return type;
     }
@@ -44,21 +49,26 @@ public class WandItem extends Item {
                         new TranslationTextComponent(next.key)), true);
                 return ActionResult.sidedSuccess(stack, false);
             }
-            int left = PlayerMagic.cooldownLeft(player);
+            Spell spell = PlayerMagic.getSpell(player);
+            int left = PlayerMagic.cooldownLeft(player, spell);
             if (left > 0) {
                 player.displayClientMessage(new TranslationTextComponent("message.hpwand.cooldown",
                         (left + 19) / 20), true);
                 return ActionResult.fail(stack);
             }
-            Spell spell = PlayerMagic.getSpell(player);
             float mana = PlayerMagic.getMana(player, type);
             if (mana < spell.cost) {
                 player.displayClientMessage(new TranslationTextComponent("message.hpwand.no_mana"), true);
                 return ActionResult.fail(stack);
             }
+            if (!SpellCaster.cast((ServerWorld) world, player, spell, type)) {
+                return ActionResult.fail(stack);
+            }
             PlayerMagic.setMana(player, mana - spell.cost);
-            SpellCaster.cast((ServerWorld) world, player, spell, type);
-            PlayerMagic.startCooldown(player, Math.round(spell.cooldownTicks * type.cooldown));
+            PlayerMagic.startCooldown(player, spell, Math.round(spell.cooldownTicks * type.cooldown));
+            if (spell == Spell.LEVIOSA) {
+                player.startUsingItem(hand);
+            }
             player.swing(hand, true);
         }
         return ActionResult.sidedSuccess(stack, world.isClientSide);

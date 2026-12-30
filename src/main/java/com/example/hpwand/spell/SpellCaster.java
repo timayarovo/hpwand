@@ -2,6 +2,9 @@ package com.example.hpwand.spell;
 
 import com.example.hpwand.wand.WandType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.WitherEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.monster.ElderGuardianEntity;
 import net.minecraft.entity.item.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -31,7 +34,7 @@ public final class SpellCaster {
     private SpellCaster() {
     }
 
-    public static void cast(ServerWorld world, PlayerEntity player, Spell spell, WandType type) {
+    public static boolean cast(ServerWorld world, PlayerEntity player, Spell spell, WandType type) {
         switch (spell) {
             case PROTEGO:
                 PlayerMagic.raiseShield(player, 100);
@@ -44,9 +47,12 @@ public final class SpellCaster {
                 PlayerMagic.setLumos(player, !PlayerMagic.isLumos(player));
                 sound(world, player, SoundEvents.FLINTANDSTEEL_USE, 1.8F);
                 break;
-            case NOX:
-                PlayerMagic.setLumos(player, false);
-                sound(world, player, SoundEvents.FIRE_EXTINGUISH, 1.8F);
+            case ACCIO:
+                return Telekinesis.accio(world, player);
+            case LEVIOSA:
+                return Telekinesis.lift(world, player);
+            case AVADA:
+                avada(world, player);
                 break;
             case INCENDIO:
                 incendio(world, player, type);
@@ -55,6 +61,7 @@ public final class SpellCaster {
                 StunBolts.fire(world, player, type);
                 sound(world, player, SoundEvents.EVOKER_CAST_SPELL, 0.8F);
         }
+        return true;
     }
 
     private static void expelliarmus(ServerWorld world, PlayerEntity player, WandType type) {
@@ -81,6 +88,52 @@ public final class SpellCaster {
         if (target != null) {
             hit(world, player, target, look, type);
         }
+    }
+
+    private static void avada(ServerWorld world, PlayerEntity player) {
+        Vector3d eye = player.getEyePosition(1.0F);
+        Vector3d look = player.getLookAngle();
+        Vector3d end = world.clip(new RayTraceContext(eye, eye.add(look.scale(30.0D)),
+                RayTraceContext.BlockMode.COLLIDER, RayTraceContext.FluidMode.NONE, player)).getLocation();
+        LivingEntity target = null;
+        double best = eye.distanceToSqr(end);
+        for (LivingEntity candidate : world.getEntitiesOfClass(LivingEntity.class,
+                new AxisAlignedBB(eye, end).inflate(1.0D),
+                e -> e != player && e.isAlive() && !e.isSpectator())) {
+            Optional<Vector3d> hit = candidate.getBoundingBox().inflate(0.3D).clip(eye, end);
+            if (hit.isPresent() && eye.distanceToSqr(hit.get()) < best) {
+                best = eye.distanceToSqr(hit.get());
+                target = candidate;
+            }
+        }
+        Vector3d from = eye.add(look.scale(1.0D)).add(0.0D, -0.25D, 0.0D);
+        Vector3d line = eye.add(look.scale(Math.sqrt(best))).subtract(from);
+        RedstoneParticleData glow = new RedstoneParticleData(0.1F, 1.0F, 0.15F, 1.4F);
+        RedstoneParticleData core = new RedstoneParticleData(0.0F, 0.35F, 0.05F, 1.0F);
+        int steps = (int) (line.length() * 6.0D) + 1;
+        for (int i = 0; i <= steps; i++) {
+            Vector3d p = from.add(line.scale((double) i / steps));
+            world.sendParticles(core, p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            world.sendParticles(glow, p.x, p.y, p.z, 2, 0.08D, 0.08D, 0.08D, 0.0D);
+        }
+        sound(world, player, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.4F);
+        if (target == null || target instanceof PlayerEntity && !player.canHarmPlayer((PlayerEntity) target)) {
+            return;
+        }
+        world.sendParticles(glow, target.getX(), target.getY(0.5D), target.getZ(), 40, 0.4D, 0.5D, 0.4D, 0.0D);
+        if (PlayerMagic.isShielded(target)) {
+            sound(world, target, SoundEvents.SHIELD_BLOCK, 0.8F);
+            return;
+        }
+        float damage = 1000000.0F;
+        if (target instanceof PlayerEntity) {
+            damage = 10.0F;
+        } else if (target instanceof EnderDragonEntity) {
+            damage = target.getMaxHealth() * 2.0F; // body hits are divided by four
+        } else if (target instanceof WitherEntity || target instanceof ElderGuardianEntity) {
+            damage = target.getMaxHealth() * 0.5F;
+        }
+        target.hurt(DamageSource.indirectMagic(player, player), damage);
     }
 
     private static void incendio(ServerWorld world, PlayerEntity player, WandType type) {
@@ -151,7 +204,7 @@ public final class SpellCaster {
             ItemEntity dropped = target.spawnAtLocation(held.copy());
             if (dropped != null) {
                 dropped.setPickUpDelay(60);
-                dropped.setDeltaMovement(look.x * 0.4D, 0.3D, look.z * 0.4D);
+                dropped.setDeltaMovement(look.x * 0.8D, 0.45D, look.z * 0.8D);
                 target.setItemInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             }
         }

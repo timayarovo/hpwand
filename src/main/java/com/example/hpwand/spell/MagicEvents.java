@@ -53,7 +53,7 @@ public final class MagicEvents {
         }
         if (holding) {
             TranslationTextComponent name = new TranslationTextComponent(PlayerMagic.getSpell(player).key);
-            int left = PlayerMagic.cooldownLeft(player);
+            int left = PlayerMagic.cooldownLeft(player, PlayerMagic.getSpell(player));
             if (left > 0) {
                 name = new TranslationTextComponent("hud.hpwand.cooldown", name, (left + 19) / 20);
             }

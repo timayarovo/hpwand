@@ -11,10 +11,24 @@ import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
 
 public class RadialScreen extends Screen {
+    private static final double RADIUS = 78.0D;
     private int hovered = -1;
 
     public RadialScreen() {
         super(new StringTextComponent("spells"));
+    }
+
+    private void image(MatrixStack matrix, String path, int x, int y, int size) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        minecraft.getTextureManager().bind(new ResourceLocation(HpWandMod.MOD_ID, "textures/gui/" + path + ".png"));
+        blit(matrix, x - size / 2, y - size / 2, 0.0F, 0.0F, size, size, size, size);
+    }
+
+    private void frame(MatrixStack matrix, int x1, int y1, int x2, int y2, int border, int inside) {
+        fill(matrix, x1, y1, x2, y2, border);
+        fill(matrix, x1 + 2, y1 + 2, x2 - 2, y2 - 2, inside);
     }
 
     @Override
@@ -26,26 +40,37 @@ public class RadialScreen extends Screen {
         double dy = mouseY - cy;
         double slice = Math.PI * 2.0D / spells.length;
         double angle = Math.atan2(dy, dx) + Math.PI / 2.0D + Math.PI * 2.0D;
-        hovered = dx * dx + dy * dy < 400 ? -1 : (int) Math.round(angle / slice) % spells.length;
+        hovered = dx * dx + dy * dy < 900 ? -1 : (int) Math.round(angle / slice) % spells.length;
+
+        fill(matrix, 0, 0, width, height, 0x66080414);
+        image(matrix, "ring", cx, cy, 200);
+        image(matrix, "hat", cx, cy, 48);
         for (int i = 0; i < spells.length; i++) {
-            int x = cx + (int) (Math.cos(i * slice - Math.PI / 2.0D) * 70.0D);
-            int y = cy + (int) (Math.sin(i * slice - Math.PI / 2.0D) * 70.0D);
-            int size = i == hovered ? 23 : 19;
-            fill(matrix, x - size, y - size, x + size, y + size, i == hovered ? 0xFFE0B84A : 0xAA1B1028);
-            fill(matrix, x - 18, y - 18, x + 18, y + 18, 0xDD2A1A3C);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.enableBlend();
-            minecraft.getTextureManager().bind(new ResourceLocation(HpWandMod.MOD_ID,
-                    "textures/gui/spell/" + spells[i].id + ".png"));
-            blit(matrix, x - 16, y - 16, 0.0F, 0.0F, 32, 32, 32, 32);
+            int x = cx + (int) Math.round(Math.cos(i * slice - Math.PI / 2.0D) * RADIUS);
+            int y = cy + (int) Math.round(Math.sin(i * slice - Math.PI / 2.0D) * RADIUS);
+            int half = i == hovered ? 21 : 18;
+            frame(matrix, x - half, y - half, x + half, y + half,
+                    i == hovered ? 0xFFFFE28A : 0xFFB8903F, i == hovered ? 0xF05A2C96 : 0xE82E1658);
+            image(matrix, "spell/" + spells[i].id, x, y, 32);
         }
         if (hovered >= 0) {
-            drawCenteredString(matrix, font, new TranslationTextComponent(spells[hovered].key),
-                    cx, cy - 10, 0xFFE7A0);
-            drawCenteredString(matrix, font, new TranslationTextComponent("gui.hpwand.cost", spells[hovered].cost),
-                    cx, cy + 3, 0x9FC4FF);
+            panel(matrix, spells[hovered], cx, cy);
         }
         super.render(matrix, mouseX, mouseY, partial);
+    }
+
+    private void panel(MatrixStack matrix, Spell spell, int cx, int cy) {
+        int x = Math.min(cx + 104, width - 118);
+        int y = cy - 45;
+        frame(matrix, x, y, x + 114, y + 90, 0xFF8A55C8, 0xEE150C26);
+        String base = "desc.hpwand." + spell.id;
+        drawCenteredString(matrix, font, new TranslationTextComponent(spell.key), x + 57, y + 8, 0xD79BFF);
+        for (int line = 1; line <= 3; line++) {
+            drawCenteredString(matrix, font, new TranslationTextComponent(base + line),
+                    x + 57, y + 14 + line * 12, 0xD8D2E8);
+        }
+        drawCenteredString(matrix, font, new TranslationTextComponent("gui.hpwand.cost", spell.cost),
+                x + 57, y + 72, 0x9FC4FF);
     }
 
     @Override
