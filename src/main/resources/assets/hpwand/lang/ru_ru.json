@@ -58,5 +58,8 @@
   "desc.hpwand.leviosa3": "ПКМ",
   "desc.hpwand.avada1": "Убивает мобов.",
   "desc.hpwand.avada2": "Боссам: -50%",
-  "desc.hpwand.avada3": "Игрокам: -5 серд."
+  "desc.hpwand.avada3": "Игрокам: -5 серд.",
+  "container.hpwand.wand_table": "Создание палочек",
+  "gui.hpwand.craft": "Создать",
+  "gui.hpwand.put_items": "Положите ингредиенты"
 }

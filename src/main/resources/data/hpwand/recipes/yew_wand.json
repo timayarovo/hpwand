@@ -18,5 +18,10 @@
   },
   "result": {
     "item": "hpwand:yew_wand"
-  }
+  },
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ]
 }

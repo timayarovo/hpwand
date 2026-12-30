@@ -18,5 +18,10 @@
   },
   "result": {
     "item": "hpwand:elder_wand"
-  }
+  },
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ]
 }

@@ -1,6 +1,8 @@
 package com.example.hpwand.client;
 
 import com.example.hpwand.HpWandMod;
+import com.example.hpwand.registry.ModContainers;
+import net.minecraft.client.gui.ScreenManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -15,5 +17,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         ClientRegistry.registerKeyBinding(ClientKeys.MENU);
+        event.enqueueWork(() -> ScreenManager.register(ModContainers.WAND_TABLE.get(), WandTableScreen::new));
     }
 }

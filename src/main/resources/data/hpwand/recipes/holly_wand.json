@@ -18,5 +18,10 @@
   },
   "result": {
     "item": "hpwand:holly_wand"
-  }
+  },
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ]
 }

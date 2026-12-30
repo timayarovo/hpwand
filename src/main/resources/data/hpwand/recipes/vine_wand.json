@@ -18,5 +18,10 @@
   },
   "result": {
     "item": "hpwand:vine_wand"
-  }
+  },
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ]
 }

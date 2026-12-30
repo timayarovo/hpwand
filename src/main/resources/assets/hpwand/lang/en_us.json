@@ -58,5 +58,8 @@
   "desc.hpwand.leviosa3": "right button",
   "desc.hpwand.avada1": "Kills mobs.",
   "desc.hpwand.avada2": "Bosses: -50%",
-  "desc.hpwand.avada3": "Players: -5 hearts"
+  "desc.hpwand.avada3": "Players: -5 hearts",
+  "container.hpwand.wand_table": "Wand Crafting",
+  "gui.hpwand.craft": "Craft",
+  "gui.hpwand.put_items": "Place the ingredients"
 }
