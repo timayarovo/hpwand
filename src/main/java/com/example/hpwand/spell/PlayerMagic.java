@@ -29,6 +29,18 @@ public final class PlayerMagic {
         return left > 0 && left <= 2400 ? (int) left : 0;
     }
 
+    public static boolean isLumos(PlayerEntity player) {
+        return player.getPersistentData().getBoolean("hpwand_lumos");
+    }
+
+    public static void setLumos(PlayerEntity player, boolean on) {
+        player.getPersistentData().putBoolean("hpwand_lumos", on);
+    }
+
+    public static void select(PlayerEntity player, int index) {
+        player.getPersistentData().putInt(SPELL, index);
+    }
+
     public static int maxMana(WandType type) {
         return 100 + type.manaBonus;
     }

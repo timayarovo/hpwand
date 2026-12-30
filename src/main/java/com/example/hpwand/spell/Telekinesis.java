@@ -73,8 +73,8 @@ public final class Telekinesis {
     public static boolean lift(ServerWorld world, PlayerEntity player) {
         Entity best = null;
         for (Entity e : world.getEntities(player, player.getBoundingBox().inflate(15.0D),
-                e -> (e instanceof ItemEntity || e instanceof LivingEntity) && e.isAlive()
-                        && !e.isSpectator() && aimedAt(player, e, 15.0D))) {
+                c -> (c instanceof ItemEntity || c instanceof LivingEntity) && c.isAlive()
+                        && !c.isSpectator() && aimedAt(player, c, 15.0D))) {
             if (best == null || player.distanceTo(e) < player.distanceTo(best)) {
                 best = e;
             }
