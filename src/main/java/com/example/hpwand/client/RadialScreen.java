@@ -1,6 +1,7 @@
 package com.example.hpwand.client;
 
 import com.example.hpwand.HpWandMod;
+import com.example.hpwand.network.ClientState;
 import com.example.hpwand.network.Network;
 import com.example.hpwand.spell.Spell;
 import com.mojang.blaze3d.matrix.MatrixStack;
@@ -13,6 +14,7 @@ import net.minecraft.util.text.TranslationTextComponent;
 public class RadialScreen extends Screen {
     private static final double RADIUS = 78.0D;
     private int hovered = -1;
+    private int chosen = -1;
 
     public RadialScreen() {
         super(new StringTextComponent("spells"));
@@ -33,7 +35,11 @@ public class RadialScreen extends Screen {
 
     @Override
     public void render(MatrixStack matrix, int mouseX, int mouseY, float partial) {
-        Spell[] spells = Spell.values();
+        Spell[] spells = java.util.Arrays.stream(Spell.values())
+                .filter(s -> (ClientState.active & 1 << s.ordinal()) != 0).toArray(Spell[]::new);
+        if (spells.length == 0) {
+            return;
+        }
         int cx = width / 2;
         int cy = height / 2;
         double dx = mouseX - cx;
@@ -55,6 +61,9 @@ public class RadialScreen extends Screen {
         }
         if (hovered >= 0) {
             panel(matrix, spells[hovered], cx, cy);
+            chosen = spells[hovered].ordinal();
+        } else {
+            chosen = -1;
         }
         super.render(matrix, mouseX, mouseY, partial);
     }
@@ -76,8 +85,8 @@ public class RadialScreen extends Screen {
     @Override
     public boolean keyReleased(int key, int scan, int modifiers) {
         if (ClientKeys.MENU.matches(key, scan)) {
-            if (hovered >= 0) {
-                Network.selectSpell(hovered);
+            if (chosen >= 0) {
+                Network.selectSpell(chosen);
             }
             onClose();
             return true;

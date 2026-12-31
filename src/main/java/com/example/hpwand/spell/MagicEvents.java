@@ -1,7 +1,9 @@
 package com.example.hpwand.spell;
 
 import com.example.hpwand.HpWandMod;
+import com.example.hpwand.network.Network;
 import com.example.hpwand.registry.ModBlocks;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.vector.Vector3d;
@@ -45,10 +47,12 @@ public final class MagicEvents {
         }
         boolean holding = item instanceof WandItem;
         WandType type = holding ? ((WandItem) item).getType() : WandType.OAK;
-        int max = holding ? PlayerMagic.maxMana(type) : 100;
+        Network.sync((ServerPlayerEntity) player);
+        int max = PlayerMagic.maxMana(player, type);
         float mana = PlayerMagic.getMana(player, type);
         if (mana < max) {
-            mana = Math.min(max, mana + 2.0F * type.regen);
+            float gain = Math.max(2.0F, PlayerMagic.baseMana(player) / 60.0F) * type.regen;
+            mana = Math.min(max, mana + gain);
             PlayerMagic.setMana(player, mana);
         }
         if (holding) {
