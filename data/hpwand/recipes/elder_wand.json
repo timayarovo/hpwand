@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  X",
+    " C ",
+    "W  "
+  ],
+  "key": {
+    "X": {
+      "item": "hpwand:ancient_relic"
+    },
+    "C": {
+      "item": "hpwand:thestral_hair"
+    },
+    "W": {
+      "item": "hpwand:elder_wood"
+    }
+  },
+  "result": {
+    "item": "hpwand:elder_wand"
+  },
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ]
+}

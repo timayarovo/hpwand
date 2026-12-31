@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  X",
+    " C ",
+    "W  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "hpwand:unicorn_hair"
+    },
+    "W": {
+      "item": "minecraft:oak_log"
+    }
+  },
+  "result": {
+    "item": "hpwand:oak_wand"
+  },
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ]
+}
