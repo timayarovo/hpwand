@@ -8,9 +8,17 @@ import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
 
 public class BookScreen extends Screen {
+    private static final int PER_PAGE = 7;
+    private int page;
+
+    private static int pages() {
+        return (Spell.values().length + PER_PAGE - 1) / PER_PAGE;
+    }
+
     public BookScreen() {
         super(new TranslationTextComponent("item.hpwand.spell_book"));
     }
@@ -24,10 +32,11 @@ public class BookScreen extends Screen {
     }
 
     private int rowAt(double x, double y) {
-        if (x < left() + 8 || x >= left() + 172 || y < top() + 24 || y >= top() + 24 + Spell.values().length * 21) {
+        if (x < left() + 8 || x >= left() + 172 || y < top() + 24 || y >= top() + 24 + PER_PAGE * 21) {
             return -1;
         }
-        return (int) (y - top() - 24) / 21;
+        int index = page * PER_PAGE + (int) (y - top() - 24) / 21;
+        return index < Spell.values().length ? index : -1;
     }
 
     @Override
@@ -39,8 +48,13 @@ public class BookScreen extends Screen {
         fill(m, x + 2, y + 2, x + 298, y + 196, 0xFF2A1638);
         drawCenteredString(m, font, title, width / 2, y + 9, 0xF5E6CF);
         int hovered = rowAt(mouseX, mouseY);
-        for (Spell spell : Spell.values()) {
-            int row = y + 24 + spell.ordinal() * 21;
+        drawCenteredString(m, font, new StringTextComponent("<   " + (page + 1) + " / " + pages() + "   >"),
+                x + 90, y + 178, 0xFFE28A);
+        drawCenteredString(m, font, new StringTextComponent(Integer.bitCount(ClientState.active) + " / 8"),
+                x + 235, y + 178, 0x9FC4FF);
+        for (int index = page * PER_PAGE; index < Math.min(Spell.values().length, (page + 1) * PER_PAGE); index++) {
+            Spell spell = Spell.values()[index];
+            int row = y + 24 + (index - page * PER_PAGE) * 21;
             boolean known = (ClientState.known & 1 << spell.ordinal()) != 0;
             boolean active = (ClientState.active & 1 << spell.ordinal()) != 0;
             fill(m, x + 8, row, x + 172, row + 20, active ? 0xFF5A2C96 : 0xFF3A2748);
@@ -70,6 +84,12 @@ public class BookScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double dx = mouseX - left() - 90;
+        double dy = mouseY - top() - 178;
+        if (button == 0 && Math.abs(dx) < 45 && dy > -4 && dy < 12) {
+            page = (page + (dx < 0 ? pages() - 1 : 1)) % pages();
+            return true;
+        }
         int row = rowAt(mouseX, mouseY);
         if (button == 0 && row >= 0) {
             Network.toggleSpell(row);

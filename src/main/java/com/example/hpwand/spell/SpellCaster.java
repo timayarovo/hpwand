@@ -47,6 +47,16 @@ public final class SpellCaster {
                 PlayerMagic.setLumos(player, !PlayerMagic.isLumos(player));
                 sound(world, player, SoundEvents.FLINTANDSTEEL_USE, 1.8F);
                 break;
+            case ALOHOMORA:
+                return Charms.alohomora(world, player);
+            case REPARO:
+                return Charms.reparo(world, player);
+            case AGUAMENTI:
+                return Charms.aguamenti(world, player);
+            case APPARITION:
+                return Charms.apparition(world, player);
+            case PETRIFICUS:
+                return Charms.petrificus(world, player);
             case ACCIO:
                 return Telekinesis.accio(world, player);
             case LEVIOSA:

@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "DID",
-    "IPI",
-    "DID"
+    "DPD",
+    "PIP",
+    "DPD"
   ],
   "key": {
     "D": {
       "item": "minecraft:diamond"
     },
-    "I": {
-      "item": "minecraft:blaze_rod"
-    },
     "P": {
       "item": "minecraft:paper"
+    },
+    "I": {
+      "item": "minecraft:blaze_rod"
     }
   },
   "result": {

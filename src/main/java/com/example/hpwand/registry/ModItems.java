@@ -65,6 +65,16 @@ public final class ModItems {
             () -> new ManaBookItem(4, 200, 1, new Item.Properties().stacksTo(16).tab(TAB)));
     public static final RegistryObject<Item> MANA_BOOK_5 = ITEMS.register("mana_book_5",
             () -> new ManaBookItem(5, 300, 1, new Item.Properties().stacksTo(16).tab(TAB)));
+    public static final RegistryObject<Item> SCROLL_ALOHOMORA = ITEMS.register("scroll_alohomora",
+            () -> new ScrollItem(Spell.ALOHOMORA, new Item.Properties().stacksTo(16).tab(TAB)));
+    public static final RegistryObject<Item> SCROLL_REPARO = ITEMS.register("scroll_reparo",
+            () -> new ScrollItem(Spell.REPARO, new Item.Properties().stacksTo(16).tab(TAB)));
+    public static final RegistryObject<Item> SCROLL_AGUAMENTI = ITEMS.register("scroll_aguamenti",
+            () -> new ScrollItem(Spell.AGUAMENTI, new Item.Properties().stacksTo(16).tab(TAB)));
+    public static final RegistryObject<Item> SCROLL_APPARITION = ITEMS.register("scroll_apparition",
+            () -> new ScrollItem(Spell.APPARITION, new Item.Properties().stacksTo(16).tab(TAB)));
+    public static final RegistryObject<Item> SCROLL_PETRIFICUS = ITEMS.register("scroll_petrificus",
+            () -> new ScrollItem(Spell.PETRIFICUS, new Item.Properties().stacksTo(16).tab(TAB)));
 
     private static RegistryObject<Item> wand(WandType type) {
         return ITEMS.register(type.id, () -> new WandItem(type,

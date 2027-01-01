@@ -41,13 +41,17 @@ public final class PlayerMagic {
         }
         int active = active(player);
         saved(player).putInt("hpwand_known", known(player) | bit);
-        saved(player).putInt("hpwand_active", active | bit);
+        if (Integer.bitCount(active) < 8) {
+            saved(player).putInt("hpwand_active", active | bit);
+        } else {
+            saved(player).putInt("hpwand_active", active);
+        }
         return true;
     }
 
     public static void toggle(PlayerEntity player, int index) {
         int next = active(player) ^ (1 << index);
-        if ((known(player) & 1 << index) != 0 && next != 0) {
+        if ((known(player) & 1 << index) != 0 && next != 0 && Integer.bitCount(next) <= 8) {
             saved(player).putInt("hpwand_active", next);
         }
     }

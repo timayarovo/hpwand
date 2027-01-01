@@ -21,6 +21,31 @@ public final class LootEvents {
             return;
         }
         String path = event.getName().getPath();
+        if (path.equals("chests/abandoned_mineshaft") || path.equals("chests/simple_dungeon")) {
+            event.getTable().addPool(LootPool.lootPool().name("hpwand_alohomora")
+                    .add(ItemLootEntry.lootTableItem(ModItems.SCROLL_ALOHOMORA.get()).setWeight(15))
+                    .add(EmptyLootEntry.emptyItem().setWeight(85)).build());
+        }
+        if (path.startsWith("chests/village/")) {
+            event.getTable().addPool(LootPool.lootPool().name("hpwand_reparo")
+                    .add(ItemLootEntry.lootTableItem(ModItems.SCROLL_REPARO.get()).setWeight(15))
+                    .add(EmptyLootEntry.emptyItem().setWeight(85)).build());
+        }
+        if (path.equals("chests/shipwreck_treasure") || path.equals("chests/shipwreck_supply") || path.equals("chests/desert_pyramid")) {
+            event.getTable().addPool(LootPool.lootPool().name("hpwand_aguamenti")
+                    .add(ItemLootEntry.lootTableItem(ModItems.SCROLL_AGUAMENTI.get()).setWeight(15))
+                    .add(EmptyLootEntry.emptyItem().setWeight(85)).build());
+        }
+        if (path.equals("chests/stronghold_corridor") || path.equals("chests/stronghold_library") || path.equals("chests/end_city_treasure")) {
+            event.getTable().addPool(LootPool.lootPool().name("hpwand_apparition")
+                    .add(ItemLootEntry.lootTableItem(ModItems.SCROLL_APPARITION.get()).setWeight(15))
+                    .add(EmptyLootEntry.emptyItem().setWeight(85)).build());
+        }
+        if (path.equals("chests/woodland_mansion") || path.equals("chests/pillager_outpost")) {
+            event.getTable().addPool(LootPool.lootPool().name("hpwand_petrificus")
+                    .add(ItemLootEntry.lootTableItem(ModItems.SCROLL_PETRIFICUS.get()).setWeight(15))
+                    .add(EmptyLootEntry.emptyItem().setWeight(85)).build());
+        }
         if (path.equals("chests/abandoned_mineshaft") || path.equals("chests/simple_dungeon")
                 || path.equals("chests/stronghold_corridor") || path.equals("chests/stronghold_library")
                 || path.equals("chests/desert_pyramid") || path.equals("chests/jungle_temple")

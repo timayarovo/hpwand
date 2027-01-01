@@ -9,7 +9,12 @@ public enum Spell {
     STUPEFY("stupefy", 20, 100),
     ACCIO("accio", 15, 40),
     LEVIOSA("leviosa", 20, 40),
-    AVADA("avada", 100, 1200);
+    AVADA("avada", 100, 1200),
+    ALOHOMORA("alohomora", 10, 20),
+    REPARO("reparo", 25, 200),
+    AGUAMENTI("aguamenti", 15, 40),
+    APPARITION("apparition", 35, 100),
+    PETRIFICUS("petrificus", 35, 200);
 
     public final String id;
     public final String key;
